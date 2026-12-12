@@ -88,6 +88,18 @@ components:
           type: "string"
           description: "The test scenario that was applied: its name, or \"inline\" for a scenario supplied in the request body. Present only together with `test: true`."
           example: "inline"
+        tier:
+          type: "string"
+          description: "For a named test scenario: \"org\" when the journey's own scenario answered, \"platform\" for a GBG-provided one (templates included)."
+          example: "org"
+        scenarioSource:
+          type: "string"
+          description: "For a named test scenario: \"frozen\" when the copy published with this Production version ran, \"live\" when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions published before test scenarios were versioned)."
+          example: "frozen"
+        scenarioVersion:
+          type: "string"
+          description: "For a named test scenario: the version of the scenario revision that ran."
+          example: "5vmrff11"
       required:
         - "instanceId"
         - "status"
@@ -108,10 +120,33 @@ components:
         result:
           type: "object"
           additionalProperties: {}
+        testScenario:
+          $ref: "#/components/schemas/TestScenarioRun"
       required:
         - "view"
         - "instanceId"
         - "status"
+    TestScenarioRun:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          description: "The scenario name, or \"inline\"."
+          example: "pass"
+        tier:
+          type: "string"
+          description: "\"org\" or \"platform\"."
+          example: "org"
+        version:
+          type: "string"
+          description: "The scenario revision that ran."
+          example: "5vmrff11"
+        source:
+          type: "string"
+          description: "\"frozen\" (published with the Production version) or \"live\"."
+          example: "frozen"
+      required:
+        - "name"
     ErrorResponse:
       type: "object"
       properties:
@@ -195,6 +230,10 @@ components:
               type: "boolean"
           required:
             - "connected"
+        viewVersion:
+          type: "string"
+        retry:
+          $ref: "#/components/schemas/InteractionRetry"
       required:
         - "view"
         - "instanceId"
@@ -216,6 +255,30 @@ components:
         - "elementId"
         - "cardinality"
         - "refs"
+    InteractionRetry:
+      type: "object"
+      properties:
+        attempt:
+          type: "integer"
+        maxAttempts:
+          type: "integer"
+        message:
+          type: "object"
+          properties:
+            default:
+              type: "string"
+            byLocale:
+              type: "object"
+              additionalProperties:
+                type: "string"
+          required:
+            - "default"
+        reasonId:
+          type: "string"
+      required:
+        - "attempt"
+        - "maxAttempts"
+        - "message"
     SlimInteractionFetchResponse:
       type: "object"
       properties:
@@ -265,6 +328,10 @@ components:
               type: "boolean"
           required:
             - "connected"
+        viewVersion:
+          type: "string"
+        retry:
+          $ref: "#/components/schemas/InteractionRetry"
       required:
         - "view"
         - "instanceId"
@@ -804,6 +871,21 @@ components:
           type: "string"
           enum:
             - "success"
+        interactionComplete:
+          type: "boolean"
+          description: "Whether this submit completed the interaction. `false`: the submit was accepted but the interaction still waits for more, and the journey does not move on until it gets it. Absent when not reported."
+        outstanding:
+          type: "array"
+          items:
+            type: "string"
+          description: "With `interactionComplete: false`: the domain elements still required, as the next `/interaction/fetch` lists them in `outstanding`. Empty while the interaction waits on something other than the caller."
+          example:
+            - "PrimaryDocument/side1Image"
+        outstandingGroups:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/OutstandingGroup"
+          description: "With `outstanding`: the groups of it whose members are alternatives (any one is enough), as the next `/interaction/fetch` serves them in `outstandingGroups`. Absent when there are none."
       required:
         - "status"
     HandoffTokenResponse:
@@ -865,6 +947,8 @@ components:
             $ref: "#/components/schemas/SlimStep"
         result:
           $ref: "#/components/schemas/SlimResult"
+        testScenario:
+          $ref: "#/components/schemas/TestScenarioRun"
       required:
         - "view"
         - "instanceId"
@@ -1250,6 +1334,15 @@ paths:
       description: "Creates a new journey instance from a resource definition."
       security:
         - CustomerAccess: []
+      parameters:
+        - schema:
+            type: "string"
+            description: "Applies a saved test scenario for this journey, selected by name (see /test/journeys/{journeyId}/scenarios). The start response then carries `test: true` and `scenario: <name>`. The value `inline` instead takes the scenario from the request body `scenario` field."
+            example: "my-scenario"
+          required: false
+          description: "Applies a saved test scenario for this journey, selected by name (see /test/journeys/{journeyId}/scenarios). The start response then carries `test: true` and `scenario: <name>`. The value `inline` instead takes the scenario from the request body `scenario` field."
+          name: "x-gbg-scenario"
+          in: "header"
       requestBody:
         content:
           application/json:
@@ -3406,6 +3499,13 @@ paths:
                                       type: "string"
                                   required:
                                     - "id"
+                              error:
+                                type: "object"
+                                properties:
+                                  code:
+                                    type: "string"
+                                required:
+                                  - "code"
                         consent:
                           type: "array"
                           items:
@@ -3581,6 +3681,148 @@ paths:
                                 - "newZealandBirthCertificate"
                                 - "newZealandCitizenshipCertificate"
                                 - "noneOfThese"
+                        capabilityCheck:
+                          type: "object"
+                          properties:
+                            request:
+                              type: "object"
+                              properties:
+                                capabilityIds:
+                                  type: "array"
+                                  items:
+                                    type: "string"
+                                timeoutMs:
+                                  type: "integer"
+                                  exclusiveMinimum: 0
+                            answer:
+                              oneOf:
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "done"
+                                    results:
+                                      type: "object"
+                                      additionalProperties:
+                                        type: "object"
+                                        properties:
+                                          state:
+                                            type: "string"
+                                            enum:
+                                              - "supported"
+                                              - "unsupported"
+                                              - "requiresUserConsent"
+                                          source:
+                                            type: "string"
+                                            enum:
+                                              - "bridge"
+                                              - "browser-fallback"
+                                        required:
+                                          - "state"
+                                          - "source"
+                                  required:
+                                    - "status"
+                                    - "results"
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "timeout"
+                                  required:
+                                    - "status"
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "error"
+                                    error:
+                                      type: "object"
+                                      properties:
+                                        name:
+                                          type: "string"
+                                        message:
+                                          type: "string"
+                                      required:
+                                        - "name"
+                                        - "message"
+                                  required:
+                                    - "status"
+                                    - "error"
+                        digitalId:
+                          type: "object"
+                          properties:
+                            providers:
+                              type: "array"
+                              items:
+                                type: "object"
+                                properties:
+                                  id:
+                                    type: "string"
+                                    minLength: 1
+                                  name:
+                                    type: "string"
+                                    minLength: 1
+                                  logoUrl:
+                                    type: "string"
+                                    format: "uri"
+                                required:
+                                  - "id"
+                                  - "name"
+                            launchUrl:
+                              type: "string"
+                              format: "uri"
+                            launchMode:
+                              type: "string"
+                              enum:
+                                - "new-window"
+                                - "same-window"
+                            providerId:
+                              type: "string"
+                              minLength: 1
+                            retryProviderId:
+                              type: "string"
+                              minLength: 1
+                        riskAssessments:
+                          type: "array"
+                          items:
+                            type: "object"
+                            properties:
+                              level:
+                                type: "string"
+                                enum:
+                                  - "high"
+                                  - "medium"
+                                  - "low"
+                                  - "error"
+                                description: "The risk level the assessment assigned: high, medium or low; error if it could not assign one."
+                              outcome:
+                                type: "string"
+                                enum:
+                                  - "pass"
+                                  - "fail"
+                                  - "defer"
+                                  - "error"
+                                description: "The outcome the assessment reached: pass, fail or defer; error if it could not reach one."
+                              flag:
+                                type: "boolean"
+                                description: "Whether the assessment flagged the subject. Absent if the assessment reported no flag."
+                              score:
+                                type: "integer"
+                                minimum: 1
+                                maximum: 1000
+                                description: "The risk score the assessment assigned, an integer from 1 to 1000."
+                              type:
+                                type: "string"
+                                enum:
+                                  - "customer"
+                                description: "The kind of risk assessment. \"customer\" is the assessment the customer supplied for this subject."
+                            required:
+                              - "type"
+                            additionalProperties: false
+                          description: "Risk assessments of the subject, at most one record per type."
                         uid:
                           type: "string"
                     config:
@@ -6022,6 +6264,13 @@ paths:
                                       type: "string"
                                   required:
                                     - "id"
+                              error:
+                                type: "object"
+                                properties:
+                                  code:
+                                    type: "string"
+                                required:
+                                  - "code"
                         consent:
                           type: "array"
                           items:
@@ -6197,6 +6446,148 @@ paths:
                                 - "newZealandBirthCertificate"
                                 - "newZealandCitizenshipCertificate"
                                 - "noneOfThese"
+                        capabilityCheck:
+                          type: "object"
+                          properties:
+                            request:
+                              type: "object"
+                              properties:
+                                capabilityIds:
+                                  type: "array"
+                                  items:
+                                    type: "string"
+                                timeoutMs:
+                                  type: "integer"
+                                  exclusiveMinimum: 0
+                            answer:
+                              oneOf:
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "done"
+                                    results:
+                                      type: "object"
+                                      additionalProperties:
+                                        type: "object"
+                                        properties:
+                                          state:
+                                            type: "string"
+                                            enum:
+                                              - "supported"
+                                              - "unsupported"
+                                              - "requiresUserConsent"
+                                          source:
+                                            type: "string"
+                                            enum:
+                                              - "bridge"
+                                              - "browser-fallback"
+                                        required:
+                                          - "state"
+                                          - "source"
+                                  required:
+                                    - "status"
+                                    - "results"
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "timeout"
+                                  required:
+                                    - "status"
+                                - type: "object"
+                                  properties:
+                                    status:
+                                      type: "string"
+                                      enum:
+                                        - "error"
+                                    error:
+                                      type: "object"
+                                      properties:
+                                        name:
+                                          type: "string"
+                                        message:
+                                          type: "string"
+                                      required:
+                                        - "name"
+                                        - "message"
+                                  required:
+                                    - "status"
+                                    - "error"
+                        digitalId:
+                          type: "object"
+                          properties:
+                            providers:
+                              type: "array"
+                              items:
+                                type: "object"
+                                properties:
+                                  id:
+                                    type: "string"
+                                    minLength: 1
+                                  name:
+                                    type: "string"
+                                    minLength: 1
+                                  logoUrl:
+                                    type: "string"
+                                    format: "uri"
+                                required:
+                                  - "id"
+                                  - "name"
+                            launchUrl:
+                              type: "string"
+                              format: "uri"
+                            launchMode:
+                              type: "string"
+                              enum:
+                                - "new-window"
+                                - "same-window"
+                            providerId:
+                              type: "string"
+                              minLength: 1
+                            retryProviderId:
+                              type: "string"
+                              minLength: 1
+                        riskAssessments:
+                          type: "array"
+                          items:
+                            type: "object"
+                            properties:
+                              level:
+                                type: "string"
+                                enum:
+                                  - "high"
+                                  - "medium"
+                                  - "low"
+                                  - "error"
+                                description: "The risk level the assessment assigned: high, medium or low; error if it could not assign one."
+                              outcome:
+                                type: "string"
+                                enum:
+                                  - "pass"
+                                  - "fail"
+                                  - "defer"
+                                  - "error"
+                                description: "The outcome the assessment reached: pass, fail or defer; error if it could not reach one."
+                              flag:
+                                type: "boolean"
+                                description: "Whether the assessment flagged the subject. Absent if the assessment reported no flag."
+                              score:
+                                type: "integer"
+                                minimum: 1
+                                maximum: 1000
+                                description: "The risk score the assessment assigned, an integer from 1 to 1000."
+                              type:
+                                type: "string"
+                                enum:
+                                  - "customer"
+                                description: "The kind of risk assessment. \"customer\" is the assessment the customer supplied for this subject."
+                            required:
+                              - "type"
+                            additionalProperties: false
+                          description: "Risk assessments of the subject, at most one record per type."
                         uid:
                           type: "string"
                     reviewers:
@@ -6226,6 +6617,9 @@ paths:
                       description: "Reviewer decisions for this submit. Single reviewer at v1 (max 1)."
                   required:
                     - "subject"
+                viewVersion:
+                  type: "string"
+                  minLength: 1
               required:
                 - "instanceId"
                 - "interactionId"
@@ -6363,6 +6757,100 @@ paths:
       operationId: uploadInteractionAsset
       x-speakeasy-group: interactions
       x-speakeasy-name-override: uploadAsset
+  /journey/interaction/locale:
+    post:
+      tags:
+        - "Interaction"
+      summary: "Store the language the person picked"
+      description: "Stores the language the person picked in the journey, so the journey keeps showing it when its page is loaded again. Device-token only, and only from the device that started the journey. Returns { stored: true } when the choice is kept, and { stored: false } when nothing is kept for this caller (the feature is off in this environment, the device joined the journey from another device, or the journey can no longer keep data). A language Captain does not offer returns 422."
+      security:
+        - InteractionAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                instanceId:
+                  type: "string"
+                  minLength: 16
+                  maxLength: 64
+                  pattern: "^[A-Za-z0-9_-]+$"
+                  description: "Journey Instance Id, a unique identifier for a started journey instance."
+                locale:
+                  type: "string"
+                  pattern: "^[a-z]{2,3}$"
+              required:
+                - "instanceId"
+                - "locale"
+              additionalProperties: false
+      responses:
+        "200":
+          description: "Whether the choice was kept"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  stored:
+                    type: "boolean"
+                required:
+                  - "stored"
+        "400":
+          description: "Validation error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Not the device running the journey (for example, a customer token)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Instance not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "The journey has finished"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: "A language Captain does not offer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "Too many requests for this journey instance (retry after Retry-After)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: "Internal error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "The choice could not be saved (retry after Retry-After)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /journey/instance/{instanceId}/handoff-token:
     post:
       tags:
@@ -6826,7 +7314,7 @@ paths:
       tags:
         - "Journey"
       summary: "Terminate journey"
-      description: "Terminates an active journey instance."
+      description: "Terminates a journey instance. A running journey is stopped and recorded as abandoned; a completed or failed one is cleaned up. Its state is then erased, so the instanceId no longer resolves (a second terminate is a 404)."
       security:
         - CustomerAccess: []
       requestBody:
@@ -6873,12 +7361,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: "Journey not found"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "409":
-          description: "Journey cannot be terminated in its current state"
           content:
             application/json:
               schema:

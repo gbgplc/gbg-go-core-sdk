@@ -55,6 +55,30 @@ public class JourneyStartResponse {
     @JsonProperty("scenario")
     private String scenario;
 
+    /**
+     * For a named test scenario: "org" when the journey's own scenario answered, "platform" for a
+     * GBG-provided one (templates included).
+     */
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("tier")
+    private String tier;
+
+    /**
+     * For a named test scenario: "frozen" when the copy published with this Production version ran, "live"
+     * when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions
+     * published before test scenarios were versioned).
+     */
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("scenarioSource")
+    private String scenarioSource;
+
+    /**
+     * For a named test scenario: the version of the scenario revision that ran.
+     */
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("scenarioVersion")
+    private String scenarioVersion;
+
     @JsonCreator
     public JourneyStartResponse(
             @JsonProperty("instanceId") @Nonnull String instanceId,
@@ -63,7 +87,10 @@ public class JourneyStartResponse {
             @JsonProperty("message") @Nullable String message,
             @JsonProperty("state") @Nullable StateFetchResponse state,
             @JsonProperty("test") @Nullable Boolean test,
-            @JsonProperty("scenario") @Nullable String scenario) {
+            @JsonProperty("scenario") @Nullable String scenario,
+            @JsonProperty("tier") @Nullable String tier,
+            @JsonProperty("scenarioSource") @Nullable String scenarioSource,
+            @JsonProperty("scenarioVersion") @Nullable String scenarioVersion) {
         this.instanceId = Optional.ofNullable(instanceId)
             .orElseThrow(() -> new IllegalArgumentException("instanceId cannot be null"));
         this.instanceUrl = instanceUrl;
@@ -73,12 +100,16 @@ public class JourneyStartResponse {
         this.state = state;
         this.test = test;
         this.scenario = scenario;
+        this.tier = tier;
+        this.scenarioSource = scenarioSource;
+        this.scenarioVersion = scenarioVersion;
     }
     
     public JourneyStartResponse(
             @Nonnull String instanceId,
             @Nonnull JourneyStartResponseStatus status) {
         this(instanceId, null, status,
+            null, null, null,
             null, null, null,
             null);
     }
@@ -116,6 +147,30 @@ public class JourneyStartResponse {
      */
     public Optional<String> scenario() {
         return Optional.ofNullable(this.scenario);
+    }
+
+    /**
+     * For a named test scenario: "org" when the journey's own scenario answered, "platform" for a
+     * GBG-provided one (templates included).
+     */
+    public Optional<String> tier() {
+        return Optional.ofNullable(this.tier);
+    }
+
+    /**
+     * For a named test scenario: "frozen" when the copy published with this Production version ran, "live"
+     * when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions
+     * published before test scenarios were versioned).
+     */
+    public Optional<String> scenarioSource() {
+        return Optional.ofNullable(this.scenarioSource);
+    }
+
+    /**
+     * For a named test scenario: the version of the scenario revision that ran.
+     */
+    public Optional<String> scenarioVersion() {
+        return Optional.ofNullable(this.scenarioVersion);
     }
 
     public static Builder builder() {
@@ -172,6 +227,36 @@ public class JourneyStartResponse {
     }
 
 
+    /**
+     * For a named test scenario: "org" when the journey's own scenario answered, "platform" for a
+     * GBG-provided one (templates included).
+     */
+    public JourneyStartResponse withTier(@Nullable String tier) {
+        this.tier = tier;
+        return this;
+    }
+
+
+    /**
+     * For a named test scenario: "frozen" when the copy published with this Production version ran, "live"
+     * when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions
+     * published before test scenarios were versioned).
+     */
+    public JourneyStartResponse withScenarioSource(@Nullable String scenarioSource) {
+        this.scenarioSource = scenarioSource;
+        return this;
+    }
+
+
+    /**
+     * For a named test scenario: the version of the scenario revision that ran.
+     */
+    public JourneyStartResponse withScenarioVersion(@Nullable String scenarioVersion) {
+        this.scenarioVersion = scenarioVersion;
+        return this;
+    }
+
+
     @Override
     public boolean equals(java.lang.Object o) {
         if (this == o) {
@@ -188,7 +273,10 @@ public class JourneyStartResponse {
             Utils.enhancedDeepEquals(this.message, other.message) &&
             Utils.enhancedDeepEquals(this.state, other.state) &&
             Utils.enhancedDeepEquals(this.test, other.test) &&
-            Utils.enhancedDeepEquals(this.scenario, other.scenario);
+            Utils.enhancedDeepEquals(this.scenario, other.scenario) &&
+            Utils.enhancedDeepEquals(this.tier, other.tier) &&
+            Utils.enhancedDeepEquals(this.scenarioSource, other.scenarioSource) &&
+            Utils.enhancedDeepEquals(this.scenarioVersion, other.scenarioVersion);
     }
     
     @Override
@@ -196,7 +284,8 @@ public class JourneyStartResponse {
         return Utils.enhancedHash(
             instanceId, instanceUrl, status,
             message, state, test,
-            scenario);
+            scenario, tier, scenarioSource,
+            scenarioVersion);
     }
     
     @Override
@@ -208,7 +297,10 @@ public class JourneyStartResponse {
                 "message", message,
                 "state", state,
                 "test", test,
-                "scenario", scenario);
+                "scenario", scenario,
+                "tier", tier,
+                "scenarioSource", scenarioSource,
+                "scenarioVersion", scenarioVersion);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -227,6 +319,12 @@ public class JourneyStartResponse {
         private Boolean test;
 
         private String scenario;
+
+        private String tier;
+
+        private String scenarioSource;
+
+        private String scenarioVersion;
 
         private Builder() {
           // force use of static builder() method
@@ -274,11 +372,39 @@ public class JourneyStartResponse {
             return this;
         }
 
+        /**
+         * For a named test scenario: "org" when the journey's own scenario answered, "platform" for a
+         * GBG-provided one (templates included).
+         */
+        public Builder tier(@Nullable String tier) {
+            this.tier = tier;
+            return this;
+        }
+
+        /**
+         * For a named test scenario: "frozen" when the copy published with this Production version ran, "live"
+         * when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions
+         * published before test scenarios were versioned).
+         */
+        public Builder scenarioSource(@Nullable String scenarioSource) {
+            this.scenarioSource = scenarioSource;
+            return this;
+        }
+
+        /**
+         * For a named test scenario: the version of the scenario revision that ran.
+         */
+        public Builder scenarioVersion(@Nullable String scenarioVersion) {
+            this.scenarioVersion = scenarioVersion;
+            return this;
+        }
+
         public JourneyStartResponse build() {
             return new JourneyStartResponse(
                 instanceId, instanceUrl, status,
                 message, state, test,
-                scenario);
+                scenario, tier, scenarioSource,
+                scenarioVersion);
         }
 
     }

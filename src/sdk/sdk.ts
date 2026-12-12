@@ -6,6 +6,7 @@ import { ClientSDK } from "../lib/sdks.js";
 import { Addresses } from "./addresses.js";
 import { Devices } from "./devices.js";
 import { Instances } from "./instances.js";
+import { Interaction } from "./interaction.js";
 import { Interactions } from "./interactions.js";
 import { Journeys } from "./journeys.js";
 import { Tasks } from "./tasks.js";
@@ -21,6 +22,11 @@ export class Go extends ClientSDK {
   private _interactions?: Interactions;
   get interactions(): Interactions {
     return (this._interactions ??= new Interactions(this._options));
+  }
+
+  private _interaction?: Interaction;
+  get interaction(): Interaction {
+    return (this._interaction ??= new Interaction(this._options));
   }
 
   private _instances?: Instances;

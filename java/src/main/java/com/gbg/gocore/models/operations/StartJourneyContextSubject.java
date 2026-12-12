@@ -63,6 +63,23 @@ public class StartJourneyContextSubject {
 
 
     @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("capabilityCheck")
+    private StartJourneyCapabilityCheck capabilityCheck;
+
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("digitalId")
+    private StartJourneyDigitalId digitalId;
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("riskAssessments")
+    private List<StartJourneyRiskAssessment> riskAssessments;
+
+
+    @JsonInclude(Include.NON_ABSENT)
     @JsonProperty("uid")
     private String uid;
 
@@ -77,6 +94,9 @@ public class StartJourneyContextSubject {
             @JsonProperty("accounts") @Nullable List<StartJourneyAccount> accounts,
             @JsonProperty("kba") @Nullable StartJourneyKba kba,
             @JsonProperty("documentTypeSelection") @Nullable StartJourneyDocumentTypeSelection documentTypeSelection,
+            @JsonProperty("capabilityCheck") @Nullable StartJourneyCapabilityCheck capabilityCheck,
+            @JsonProperty("digitalId") @Nullable StartJourneyDigitalId digitalId,
+            @JsonProperty("riskAssessments") @Nullable List<StartJourneyRiskAssessment> riskAssessments,
             @JsonProperty("uid") @Nullable String uid) {
         this.identity = identity;
         this.entities = entities;
@@ -87,11 +107,15 @@ public class StartJourneyContextSubject {
         this.accounts = accounts;
         this.kba = kba;
         this.documentTypeSelection = documentTypeSelection;
+        this.capabilityCheck = capabilityCheck;
+        this.digitalId = digitalId;
+        this.riskAssessments = riskAssessments;
         this.uid = uid;
     }
     
     public StartJourneyContextSubject() {
         this(null, null, null,
+            null, null, null,
             null, null, null,
             null, null, null,
             null);
@@ -131,6 +155,21 @@ public class StartJourneyContextSubject {
 
     public Optional<StartJourneyDocumentTypeSelection> documentTypeSelection() {
         return Optional.ofNullable(this.documentTypeSelection);
+    }
+
+    public Optional<StartJourneyCapabilityCheck> capabilityCheck() {
+        return Optional.ofNullable(this.capabilityCheck);
+    }
+
+    public Optional<StartJourneyDigitalId> digitalId() {
+        return Optional.ofNullable(this.digitalId);
+    }
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    public Optional<List<StartJourneyRiskAssessment>> riskAssessments() {
+        return Optional.ofNullable(this.riskAssessments);
     }
 
     public Optional<String> uid() {
@@ -196,6 +235,27 @@ public class StartJourneyContextSubject {
     }
 
 
+    public StartJourneyContextSubject withCapabilityCheck(@Nullable StartJourneyCapabilityCheck capabilityCheck) {
+        this.capabilityCheck = capabilityCheck;
+        return this;
+    }
+
+
+    public StartJourneyContextSubject withDigitalId(@Nullable StartJourneyDigitalId digitalId) {
+        this.digitalId = digitalId;
+        return this;
+    }
+
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    public StartJourneyContextSubject withRiskAssessments(@Nullable List<StartJourneyRiskAssessment> riskAssessments) {
+        this.riskAssessments = riskAssessments;
+        return this;
+    }
+
+
     public StartJourneyContextSubject withUid(@Nullable String uid) {
         this.uid = uid;
         return this;
@@ -221,6 +281,9 @@ public class StartJourneyContextSubject {
             Utils.enhancedDeepEquals(this.accounts, other.accounts) &&
             Utils.enhancedDeepEquals(this.kba, other.kba) &&
             Utils.enhancedDeepEquals(this.documentTypeSelection, other.documentTypeSelection) &&
+            Utils.enhancedDeepEquals(this.capabilityCheck, other.capabilityCheck) &&
+            Utils.enhancedDeepEquals(this.digitalId, other.digitalId) &&
+            Utils.enhancedDeepEquals(this.riskAssessments, other.riskAssessments) &&
             Utils.enhancedDeepEquals(this.uid, other.uid);
     }
     
@@ -230,6 +293,7 @@ public class StartJourneyContextSubject {
             identity, entities, documents,
             biometrics, sessions, consent,
             accounts, kba, documentTypeSelection,
+            capabilityCheck, digitalId, riskAssessments,
             uid);
     }
     
@@ -245,6 +309,9 @@ public class StartJourneyContextSubject {
                 "accounts", accounts,
                 "kba", kba,
                 "documentTypeSelection", documentTypeSelection,
+                "capabilityCheck", capabilityCheck,
+                "digitalId", digitalId,
+                "riskAssessments", riskAssessments,
                 "uid", uid);
     }
 
@@ -268,6 +335,12 @@ public class StartJourneyContextSubject {
         private StartJourneyKba kba;
 
         private StartJourneyDocumentTypeSelection documentTypeSelection;
+
+        private StartJourneyCapabilityCheck capabilityCheck;
+
+        private StartJourneyDigitalId digitalId;
+
+        private List<StartJourneyRiskAssessment> riskAssessments;
 
         private String uid;
 
@@ -320,6 +393,24 @@ public class StartJourneyContextSubject {
             return this;
         }
 
+        public Builder capabilityCheck(@Nullable StartJourneyCapabilityCheck capabilityCheck) {
+            this.capabilityCheck = capabilityCheck;
+            return this;
+        }
+
+        public Builder digitalId(@Nullable StartJourneyDigitalId digitalId) {
+            this.digitalId = digitalId;
+            return this;
+        }
+
+        /**
+         * Risk assessments of the subject, at most one record per type.
+         */
+        public Builder riskAssessments(@Nullable List<StartJourneyRiskAssessment> riskAssessments) {
+            this.riskAssessments = riskAssessments;
+            return this;
+        }
+
         public Builder uid(@Nullable String uid) {
             this.uid = uid;
             return this;
@@ -330,6 +421,7 @@ public class StartJourneyContextSubject {
                 identity, entities, documents,
                 biometrics, sessions, consent,
                 accounts, kba, documentTypeSelection,
+                capabilityCheck, digitalId, riskAssessments,
                 uid);
         }
 
