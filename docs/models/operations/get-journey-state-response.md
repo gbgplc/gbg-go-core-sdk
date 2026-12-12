@@ -12,6 +12,12 @@ const value: models.StateFetchResponse = {
   view: "full",
   instanceId: "<id>",
   status: "<value>",
+  testScenario: {
+    name: "pass",
+    tier: "org",
+    version: "5vmrff11",
+    source: "frozen",
+  },
 };
 ```
 
@@ -22,6 +28,12 @@ const value: models.SlimStateFetchResponse = {
   view: "slim",
   instanceId: "<id>",
   status: "Error",
+  testScenario: {
+    name: "pass",
+    tier: "org",
+    version: "5vmrff11",
+    source: "frozen",
+  },
 };
 ```
 

@@ -45,6 +45,11 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
     @JsonProperty("result")
     private SlimResult result;
 
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("testScenario")
+    private TestScenarioRun testScenario;
+
     @JsonCreator
     public SlimStateFetchResponse(
             @JsonProperty("view") @Nonnull SlimStateFetchResponseView view,
@@ -52,7 +57,8 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
             @JsonProperty("status") @Nonnull SlimStateFetchResponseStatus status,
             @JsonProperty("journey") @Nullable SlimJourney journey,
             @JsonProperty("steps") @Nullable List<SlimStep> steps,
-            @JsonProperty("result") @Nullable SlimResult result) {
+            @JsonProperty("result") @Nullable SlimResult result,
+            @JsonProperty("testScenario") @Nullable TestScenarioRun testScenario) {
         this.view = Optional.ofNullable(view)
             .orElseThrow(() -> new IllegalArgumentException("view cannot be null"));
         this.instanceId = Optional.ofNullable(instanceId)
@@ -62,6 +68,7 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
         this.journey = journey;
         this.steps = steps;
         this.result = result;
+        this.testScenario = testScenario;
     }
     
     public SlimStateFetchResponse(
@@ -69,7 +76,8 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
             @Nonnull String instanceId,
             @Nonnull SlimStateFetchResponseStatus status) {
         this(view, instanceId, status,
-            null, null, null);
+            null, null, null,
+            null);
     }
 
     @Override
@@ -95,6 +103,10 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
 
     public Optional<SlimResult> result() {
         return Optional.ofNullable(this.result);
+    }
+
+    public Optional<TestScenarioRun> testScenario() {
+        return Optional.ofNullable(this.testScenario);
     }
 
     public static Builder builder() {
@@ -138,6 +150,12 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
     }
 
 
+    public SlimStateFetchResponse withTestScenario(@Nullable TestScenarioRun testScenario) {
+        this.testScenario = testScenario;
+        return this;
+    }
+
+
     @Override
     public boolean equals(java.lang.Object o) {
         if (this == o) {
@@ -153,14 +171,16 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
             Utils.enhancedDeepEquals(this.status, other.status) &&
             Utils.enhancedDeepEquals(this.journey, other.journey) &&
             Utils.enhancedDeepEquals(this.steps, other.steps) &&
-            Utils.enhancedDeepEquals(this.result, other.result);
+            Utils.enhancedDeepEquals(this.result, other.result) &&
+            Utils.enhancedDeepEquals(this.testScenario, other.testScenario);
     }
     
     @Override
     public int hashCode() {
         return Utils.enhancedHash(
             view, instanceId, status,
-            journey, steps, result);
+            journey, steps, result,
+            testScenario);
     }
     
     @Override
@@ -171,7 +191,8 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
                 "status", status,
                 "journey", journey,
                 "steps", steps,
-                "result", result);
+                "result", result,
+                "testScenario", testScenario);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -188,6 +209,8 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
         private List<SlimStep> steps;
 
         private SlimResult result;
+
+        private TestScenarioRun testScenario;
 
         private Builder() {
           // force use of static builder() method
@@ -223,10 +246,16 @@ public class SlimStateFetchResponse implements GetJourneyStateResponseBody {
             return this;
         }
 
+        public Builder testScenario(@Nullable TestScenarioRun testScenario) {
+            this.testScenario = testScenario;
+            return this;
+        }
+
         public SlimStateFetchResponse build() {
             return new SlimStateFetchResponse(
                 view, instanceId, status,
-                journey, steps, result);
+                journey, steps, result,
+                testScenario);
         }
 
     }
