@@ -79,6 +79,26 @@ yarn add @gbg/go-core
 ## Requirements
 
 For supported JavaScript runtimes, please consult [RUNTIMES.md](RUNTIMES.md).
+
+### Lazy operation loading in Node.js
+
+The `/node` entry point and its lazy SDK classes are generated for every SDK. No `gen.yaml` flag is needed; Node.js applications opt in to loading operation functions on first use by changing their import:
+
+```typescript
+import { Go } from "@gbg/go-core/node";
+
+const sdk = new Go();
+```
+
+The `/node` entry point keeps the same method signatures, pagination behaviour, and response helpers. Operation modules load through dynamic imports when a method is called. Models and error classes are shared with the standard entry points, rather than bundled into separate copies.
+
+The standard package entry point and SDK subpaths retain their static imports. Keep using those entry points in browser bundles, including IIFE and UMD builds, to avoid dynamic-import chunks. Custom root exports may still load additional modules.
+
+The Node SDK classes live in `src/sdk/*.lazy.ts`. Custom code regions in the standard SDK classes are not copied to these classes; apply any required customisations to their separate regions. Accept-header enums have the same values, but their enum objects are specific to each entry point.
+
+Generated model schemas are constructed synchronously and cached on first use with either entry point. Importing a model does not construct its schema; parsing or inspecting a schema does. This does not require changing the configured Zod version.
+
+`Object.freeze`, `Object.seal`, and `Object.preventExtensions` construct the schema and apply to the cached Zod object. Zod's own restrictions on frozen schemas still apply, including methods that install properties on first access.
 <!-- End Requirements [requirements] -->
 
 <!-- Start SDK Example Usage [usage] -->
@@ -94,7 +114,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start();
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  });
 
   console.log(result);
 }
@@ -124,7 +146,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start();
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  });
 
   console.log(result);
 }
@@ -176,6 +200,10 @@ run();
 
 * [handoffToken](docs/sdks/instances/README.md#handofftoken) - Mint a fresh position-scoped handoff token
 * [delete](docs/sdks/instances/README.md#delete) - Delete journey state
+
+### [Interaction](docs/sdks/interaction/README.md)
+
+* [postJourneyInteractionLocale](docs/sdks/interaction/README.md#postjourneyinteractionlocale) - Store the language the person picked
 
 ### [Interactions](docs/sdks/interactions/README.md)
 
@@ -232,6 +260,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`devicesValidate`](docs/sdks/devices/README.md#validate) - Validate end-user session
 - [`instancesDelete`](docs/sdks/instances/README.md#delete) - Delete journey state
 - [`instancesHandoffToken`](docs/sdks/instances/README.md#handofftoken) - Mint a fresh position-scoped handoff token
+- [`interactionPostJourneyInteractionLocale`](docs/sdks/interaction/README.md#postjourneyinteractionlocale) - Store the language the person picked
 - [`interactionsFetch`](docs/sdks/interactions/README.md#fetch) - Fetch current interaction
 - [`interactionsSubmit`](docs/sdks/interactions/README.md#submit) - Submit interaction data
 - [`interactionsUploadAsset`](docs/sdks/interactions/README.md#uploadasset) - Stream an interaction asset to storage
@@ -264,7 +293,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start(undefined, {
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  }, {
     retries: {
       strategy: "backoff",
       backoff: {
@@ -303,7 +334,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start();
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  });
 
   console.log(result);
 }
@@ -338,7 +371,9 @@ const go = new Go({
 
 async function run() {
   try {
-    const result = await go.journeys.start();
+    const result = await go.journeys.start({
+      xGbgScenario: "my-scenario",
+    });
 
     console.log(result);
   } catch (error) {
@@ -379,7 +414,7 @@ run();
 
 
 **Inherit from [`GoError`](./src/models/errors/go-error.ts)**:
-* [`OAuthErrorResponse`](./src/models/errors/o-auth-error-response.ts): Invalid request. Check your credentials. Applicable to 1 of 22 methods.*
+* [`OAuthErrorResponse`](./src/models/errors/o-auth-error-response.ts): Invalid request. Check your credentials. Applicable to 1 of 23 methods.*
 * [`ResponseValidationError`](./src/models/errors/response-validation-error.ts): Type mismatch between the data returned from the server and the structure expected by the SDK. See `error.rawValue` for the raw value and `error.pretty()` for a nicely formatted multi-line string.
 
 </details>
@@ -411,7 +446,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start();
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  });
 
   console.log(result);
 }
@@ -432,7 +469,9 @@ const go = new Go({
 });
 
 async function run() {
-  const result = await go.journeys.start();
+  const result = await go.journeys.start({
+    xGbgScenario: "my-scenario",
+  });
 
   console.log(result);
 }
@@ -615,7 +654,7 @@ import { Go } from "@gbg/go-core";
 const sdk = new Go({ debugLogger: console });
 ```
 
-You can also enable a default debug logger by setting an environment variable `GO_DEBUG` to true.
+You can also enable a default debug logger by setting an environment variable `GO_DEBUG` to `true`, `1`, `yes` or `on` (case-insensitive). Any other value leaves it off.
 <!-- End Debugging [debug] -->
 
 <!-- Placeholder for Future Speakeasy SDK Sections -->

@@ -21,10 +21,16 @@ GetJourneyStateResponseBody value = StateFetchResponse.builder()
     .view(StateFetchResponseView.FULL)
     .instanceId("<id>")
     .status("<value>")
+    .testScenario(TestScenarioRun.builder()
+        .name("pass")
+        .tier("org")
+        .version("5vmrff11")
+        .source("frozen")
+        .build())
     .build();
 ```
 
-**Referred Types:** [StateFetchResponseView](../../models/StateFetchResponseView.md)
+**Referred Types:** [StateFetchResponseView](../../models/StateFetchResponseView.md), [TestScenarioRun](../../models/TestScenarioRun.md)
 
 ### [`SlimStateFetchResponse`](../../models/SlimStateFetchResponse.md)
 
@@ -35,10 +41,20 @@ GetJourneyStateResponseBody value = SlimStateFetchResponse.builder()
     .view(SlimStateFetchResponseView.SLIM)
     .instanceId("<id>")
     .status(SlimStateFetchResponseStatus.ERROR)
+    .testScenario(TestScenarioRun.builder()
+        .name("pass")
+        .tier("org")
+        .version("5vmrff11")
+        .source("frozen")
+        .build())
     .build();
 ```
 
-**Referred Types:** [SlimStateFetchResponseView](../../models/SlimStateFetchResponseView.md), [SlimStateFetchResponseStatus](../../models/SlimStateFetchResponseStatus.md)
+**Referred Types:**
+
+- [SlimStateFetchResponseView](../../models/SlimStateFetchResponseView.md)
+- [SlimStateFetchResponseStatus](../../models/SlimStateFetchResponseStatus.md)
+- [TestScenarioRun](../../models/TestScenarioRun.md)
 
 ## Consumption Patterns
 
