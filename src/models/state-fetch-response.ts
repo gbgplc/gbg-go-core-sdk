@@ -3,10 +3,14 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import { ClosedEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
 import { SDKValidationError } from "./errors/sdk-validation-error.js";
+import {
+  TestScenarioRun,
+  TestScenarioRun$inboundSchema,
+} from "./test-scenario-run.js";
 
 export const ViewEnum = {
   Full: "full",
@@ -19,24 +23,27 @@ export type StateFetchResponse = {
   status: string;
   context?: { [k: string]: any } | undefined;
   result?: { [k: string]: any } | undefined;
+  testScenario?: TestScenarioRun | undefined;
 };
 
 /** @internal */
-export const ViewEnum$inboundSchema: z.ZodMiniEnum<typeof ViewEnum> = z.enum(
-  ViewEnum,
-);
+export const ViewEnum$inboundSchema: z.ZodMiniEnum<typeof ViewEnum> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(ViewEnum));
 
 /** @internal */
 export const StateFetchResponse$inboundSchema: z.ZodMiniType<
   StateFetchResponse,
   unknown
-> = z.object({
-  view: ViewEnum$inboundSchema,
-  instanceId: z.string(),
-  status: z.string(),
-  context: z.optional(z.record(z.string(), z.any())),
-  result: z.optional(z.record(z.string(), z.any())),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    view: ViewEnum$inboundSchema,
+    instanceId: z.string(),
+    status: z.string(),
+    context: z.optional(z.record(z.string(), z.any())),
+    result: z.optional(z.record(z.string(), z.any())),
+    testScenario: z.optional(TestScenarioRun$inboundSchema),
+  })
+);
 
 export function stateFetchResponseFromJSON(
   jsonString: string,
