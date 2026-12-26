@@ -66,6 +66,21 @@ public class SubmitInteractionSession {
     @JsonProperty("auth")
     private List<SubmitInteractionSessionAuth> auth;
 
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("error")
+    private SubmitInteractionSessionError error;
+
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("consumedSessionId")
+    private String consumedSessionId;
+
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("token")
+    private String token;
+
     @JsonCreator
     public SubmitInteractionSession(
             @JsonProperty("id") @Nullable String id,
@@ -77,7 +92,10 @@ public class SubmitInteractionSession {
             @JsonProperty("trace") @Nullable SubmitInteractionTrace trace,
             @JsonProperty("span") @Nullable SubmitInteractionSpan span,
             @JsonProperty("transaction") @Nullable SubmitInteractionTransaction transaction,
-            @JsonProperty("auth") @Nullable List<SubmitInteractionSessionAuth> auth) {
+            @JsonProperty("auth") @Nullable List<SubmitInteractionSessionAuth> auth,
+            @JsonProperty("error") @Nullable SubmitInteractionSessionError error,
+            @JsonProperty("consumedSessionId") @Nullable String consumedSessionId,
+            @JsonProperty("token") @Nullable String token) {
         this.id = id;
         this.type = type;
         this.provider = provider;
@@ -88,10 +106,14 @@ public class SubmitInteractionSession {
         this.span = span;
         this.transaction = transaction;
         this.auth = auth;
+        this.error = error;
+        this.consumedSessionId = consumedSessionId;
+        this.token = token;
     }
     
     public SubmitInteractionSession() {
         this(null, null, null,
+            null, null, null,
             null, null, null,
             null, null, null,
             null);
@@ -135,6 +157,18 @@ public class SubmitInteractionSession {
 
     public Optional<List<SubmitInteractionSessionAuth>> auth() {
         return Optional.ofNullable(this.auth);
+    }
+
+    public Optional<SubmitInteractionSessionError> error() {
+        return Optional.ofNullable(this.error);
+    }
+
+    public Optional<String> consumedSessionId() {
+        return Optional.ofNullable(this.consumedSessionId);
+    }
+
+    public Optional<String> token() {
+        return Optional.ofNullable(this.token);
     }
 
     public static Builder builder() {
@@ -202,6 +236,24 @@ public class SubmitInteractionSession {
     }
 
 
+    public SubmitInteractionSession withError(@Nullable SubmitInteractionSessionError error) {
+        this.error = error;
+        return this;
+    }
+
+
+    public SubmitInteractionSession withConsumedSessionId(@Nullable String consumedSessionId) {
+        this.consumedSessionId = consumedSessionId;
+        return this;
+    }
+
+
+    public SubmitInteractionSession withToken(@Nullable String token) {
+        this.token = token;
+        return this;
+    }
+
+
     @Override
     public boolean equals(java.lang.Object o) {
         if (this == o) {
@@ -221,7 +273,10 @@ public class SubmitInteractionSession {
             Utils.enhancedDeepEquals(this.trace, other.trace) &&
             Utils.enhancedDeepEquals(this.span, other.span) &&
             Utils.enhancedDeepEquals(this.transaction, other.transaction) &&
-            Utils.enhancedDeepEquals(this.auth, other.auth);
+            Utils.enhancedDeepEquals(this.auth, other.auth) &&
+            Utils.enhancedDeepEquals(this.error, other.error) &&
+            Utils.enhancedDeepEquals(this.consumedSessionId, other.consumedSessionId) &&
+            Utils.enhancedDeepEquals(this.token, other.token);
     }
     
     @Override
@@ -230,7 +285,8 @@ public class SubmitInteractionSession {
             id, type, provider,
             user, client, device,
             trace, span, transaction,
-            auth);
+            auth, error, consumedSessionId,
+            token);
     }
     
     @Override
@@ -245,7 +301,10 @@ public class SubmitInteractionSession {
                 "trace", trace,
                 "span", span,
                 "transaction", transaction,
-                "auth", auth);
+                "auth", auth,
+                "error", error,
+                "consumedSessionId", consumedSessionId,
+                "token", token);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -270,6 +329,12 @@ public class SubmitInteractionSession {
         private SubmitInteractionTransaction transaction;
 
         private List<SubmitInteractionSessionAuth> auth;
+
+        private SubmitInteractionSessionError error;
+
+        private String consumedSessionId;
+
+        private String token;
 
         private Builder() {
           // force use of static builder() method
@@ -325,12 +390,28 @@ public class SubmitInteractionSession {
             return this;
         }
 
+        public Builder error(@Nullable SubmitInteractionSessionError error) {
+            this.error = error;
+            return this;
+        }
+
+        public Builder consumedSessionId(@Nullable String consumedSessionId) {
+            this.consumedSessionId = consumedSessionId;
+            return this;
+        }
+
+        public Builder token(@Nullable String token) {
+            this.token = token;
+            return this;
+        }
+
         public SubmitInteractionSession build() {
             return new SubmitInteractionSession(
                 id, type, provider,
                 user, client, device,
                 trace, span, transaction,
-                auth);
+                auth, error, consumedSessionId,
+                token);
         }
 
     }

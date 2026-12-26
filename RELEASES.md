@@ -195,3 +195,15 @@ Based on:
 - [typescript v0.1.1] .
 ### Releases
 - [NPM v0.1.1] https://www.npmjs.com/package/@gbg/go-core/v/0.1.1 - .
+
+## 2026-12-26 00:17:13
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.814.8 (2.973.9) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v0.2.2] .
+- [java v0.2.2] java
+### Releases
+- [Maven Central v0.2.2] https://central.sonatype.com/artifact/com.gbg/go-core-sdk/0.2.2 - java
+- [NPM v0.2.2] https://www.npmjs.com/package/@gbg/go-core/v/0.2.2 - .

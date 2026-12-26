@@ -34,6 +34,7 @@ GBG GO Journey API: GBG GO API for orchestrating identity verification journeys.
   * [Custom HTTP Client](#custom-http-client)
   * [Debugging](#debugging)
   * [Jackson Configuration](#jackson-configuration)
+  * [Jackson version and Spring Boot](#jackson-version-and-spring-boot)
   * [Authenticating interaction calls](#authenticating-interaction-calls)
   * [Error handling notes](#error-handling-notes)
   * [Debug logging and sensitive data](#debug-logging-and-sensitive-data)
@@ -54,7 +55,7 @@ The samples below show how a published SDK artifact is used:
 
 Gradle:
 ```groovy
-implementation 'com.gbg:go-core-sdk:0.2.1'
+implementation 'com.gbg:go-core-sdk:0.2.2'
 ```
 
 Maven:
@@ -62,7 +63,7 @@ Maven:
 <dependency>
     <groupId>com.gbg</groupId>
     <artifactId>go-core-sdk</artifactId>
-    <version>0.2.1</version>
+    <version>0.2.2</version>
 </dependency>
 ```
 
@@ -103,6 +104,7 @@ public class Application {
             .build();
 
         StartJourneyResponse res = sdk.journeys().start()
+                .xGbgScenario("my-scenario")
                 .call();
 
         if (res.journeyStartResponse().isPresent()) {
@@ -131,6 +133,7 @@ public class Application {
             .toAsync();
 
         CompletableFuture<StartJourneyResponse> resFut = sdk.journeys().start()
+                .xGbgScenario("my-scenario")
                 .call();
 
         resFut.thenAccept(res -> {
@@ -249,6 +252,7 @@ public class Application {
             .build();
 
         StartJourneyResponse res = sdk.journeys().start()
+                .xGbgScenario("my-scenario")
                 .call();
 
         if (res.journeyStartResponse().isPresent()) {
@@ -326,6 +330,10 @@ public class Application {
 * [handoffToken](docs/sdks/instances/README.md#handofftoken) - Mint a fresh position-scoped handoff token
 * [delete](docs/sdks/instances/README.md#delete) - Delete journey state
 
+### [Interaction](docs/sdks/interaction/README.md)
+
+* [postJourneyInteractionLocale](docs/sdks/interaction/README.md#postjourneyinteractionlocale) - Store the language the person picked
+
 ### [Interactions](docs/sdks/interactions/README.md)
 
 * [fetch](docs/sdks/interactions/README.md#fetch) - Fetch current interaction
@@ -399,6 +407,7 @@ public class Application {
         try {
 
             StartJourneyResponse res = sdk.journeys().start()
+                    .xGbgScenario("my-scenario")
                     .call();
 
             if (res.journeyStartResponse().isPresent()) {
@@ -454,7 +463,7 @@ public class Application {
 many more subclasses in the JDK platform).
 
 **Inherit from [`GoException`](./src/main/java/models/errors/GoException.java)**:
-* [`com.gbg.gocore.models.errors.OAuthErrorResponse`](./src/main/java/models/errors/com.gbg.gocore.models.errors.OAuthErrorResponse.java): Invalid request. Check your credentials. Applicable to 1 of 22 methods.*
+* [`com.gbg.gocore.models.errors.OAuthErrorResponse`](./src/main/java/models/errors/com.gbg.gocore.models.errors.OAuthErrorResponse.java): Invalid request. Check your credentials. Applicable to 1 of 23 methods.*
 
 
 </details>
@@ -495,6 +504,7 @@ public class Application {
             .build();
 
         StartJourneyResponse res = sdk.journeys().start()
+                .xGbgScenario("my-scenario")
                 .call();
 
         if (res.journeyStartResponse().isPresent()) {
@@ -525,6 +535,7 @@ public class Application {
             .build();
 
         StartJourneyResponse res = sdk.journeys().start()
+                .xGbgScenario("my-scenario")
                 .call();
 
         if (res.journeyStartResponse().isPresent()) {

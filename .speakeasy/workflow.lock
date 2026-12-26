@@ -1,9 +1,9 @@
-speakeasyVersion: 1.806.0
+speakeasyVersion: 1.814.8
 sources:
     GBG GO Next Gen Flow Captain API:
         sourceNamespace: gbg-go-next-gen-flow-captain-api
-        sourceRevisionDigest: sha256:bccf022a4d4a99eda6179b0b6ca5516849a736ddf7368e3dd53f16fc357fe038
-        sourceBlobDigest: sha256:4b6c824e8fb16d8a48d17503de31dccc3a1e57c1333cff907893d13b60f1b57f
+        sourceRevisionDigest: sha256:154717323523558b8f894994c9e2e4608a90cd3179109b55560bcfdc2b3887f1
+        sourceBlobDigest: sha256:ed9f9e3713c4530c028638da850d01d5a8abbfca9de712ff184cb0fe0628dc09
         tags:
             - latest
             - 2.x
@@ -11,17 +11,17 @@ targets:
     go:
         source: GBG GO Next Gen Flow Captain API
         sourceNamespace: gbg-go-next-gen-flow-captain-api
-        sourceRevisionDigest: sha256:bccf022a4d4a99eda6179b0b6ca5516849a736ddf7368e3dd53f16fc357fe038
-        sourceBlobDigest: sha256:4b6c824e8fb16d8a48d17503de31dccc3a1e57c1333cff907893d13b60f1b57f
+        sourceRevisionDigest: sha256:154717323523558b8f894994c9e2e4608a90cd3179109b55560bcfdc2b3887f1
+        sourceBlobDigest: sha256:ed9f9e3713c4530c028638da850d01d5a8abbfca9de712ff184cb0fe0628dc09
         codeSamplesNamespace: gbg-go-next-gen-flow-captain-api-typescript-code-samples
-        codeSamplesRevisionDigest: sha256:2b0551948c677c08d418af9aeb0ae90fb82e62550a3be5273f95cd69d31e86e2
+        codeSamplesRevisionDigest: sha256:17c7104a676a36619b5821e3940804714861504271e1fe735d242f1a00eda207
     java:
         source: GBG GO Next Gen Flow Captain API
         sourceNamespace: gbg-go-next-gen-flow-captain-api
-        sourceRevisionDigest: sha256:bccf022a4d4a99eda6179b0b6ca5516849a736ddf7368e3dd53f16fc357fe038
-        sourceBlobDigest: sha256:4b6c824e8fb16d8a48d17503de31dccc3a1e57c1333cff907893d13b60f1b57f
+        sourceRevisionDigest: sha256:154717323523558b8f894994c9e2e4608a90cd3179109b55560bcfdc2b3887f1
+        sourceBlobDigest: sha256:ed9f9e3713c4530c028638da850d01d5a8abbfca9de712ff184cb0fe0628dc09
         codeSamplesNamespace: gbg-go-next-gen-flow-captain-api-java-code-samples
-        codeSamplesRevisionDigest: sha256:5ca52d6f8d14816560cc97a586d627801c90d6203c7be3297cc4222171589aad
+        codeSamplesRevisionDigest: sha256:41ae3bfe9c78ec61dde65e87c4c130b4fc7bc6c15beb1c6c189ce5c98987e7ff
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: latest

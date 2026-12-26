@@ -1,0 +1,11 @@
+# StartJourneyConsentGivenGiven1
+
+
+## Fields
+
+| Field                                                                   | Setter Type                                                             | Getter Type                                                             | Required                                                                | Description                                                             |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `decision`                                                              | [StartJourneyDecision](../../models/operations/StartJourneyDecision.md) | [StartJourneyDecision](../../models/operations/StartJourneyDecision.md) | :heavy_check_mark:                                                      | N/A                                                                     |
+| `renderToken`                                                           | *String*                                                                | *String*                                                                | :heavy_check_mark:                                                      | N/A                                                                     |
+| `language`                                                              | *String*                                                                | *String*                                                                | :heavy_check_mark:                                                      | N/A                                                                     |
+| `checked`                                                               | [StartJourneyChecked](../../models/operations/StartJourneyChecked.md)   | [StartJourneyChecked](../../models/operations/StartJourneyChecked.md)   | :heavy_check_mark:                                                      | N/A                                                                     |

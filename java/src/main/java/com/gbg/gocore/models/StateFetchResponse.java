@@ -41,13 +41,19 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
     @JsonProperty("result")
     private Map<String, Object> result;
 
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("testScenario")
+    private TestScenarioRun testScenario;
+
     @JsonCreator
     public StateFetchResponse(
             @JsonProperty("view") @Nonnull StateFetchResponseView view,
             @JsonProperty("instanceId") @Nonnull String instanceId,
             @JsonProperty("status") @Nonnull String status,
             @JsonProperty("context") @Nullable Map<String, Object> context,
-            @JsonProperty("result") @Nullable Map<String, Object> result) {
+            @JsonProperty("result") @Nullable Map<String, Object> result,
+            @JsonProperty("testScenario") @Nullable TestScenarioRun testScenario) {
         this.view = Optional.ofNullable(view)
             .orElseThrow(() -> new IllegalArgumentException("view cannot be null"));
         this.instanceId = Optional.ofNullable(instanceId)
@@ -56,6 +62,7 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
             .orElseThrow(() -> new IllegalArgumentException("status cannot be null"));
         this.context = context;
         this.result = result;
+        this.testScenario = testScenario;
     }
     
     public StateFetchResponse(
@@ -63,7 +70,7 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
             @Nonnull String instanceId,
             @Nonnull String status) {
         this(view, instanceId, status,
-            null, null);
+            null, null, null);
     }
 
     @Override
@@ -85,6 +92,10 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
 
     public Optional<Map<String, Object>> result() {
         return Optional.ofNullable(this.result);
+    }
+
+    public Optional<TestScenarioRun> testScenario() {
+        return Optional.ofNullable(this.testScenario);
     }
 
     public static Builder builder() {
@@ -122,6 +133,12 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
     }
 
 
+    public StateFetchResponse withTestScenario(@Nullable TestScenarioRun testScenario) {
+        this.testScenario = testScenario;
+        return this;
+    }
+
+
     @Override
     public boolean equals(java.lang.Object o) {
         if (this == o) {
@@ -136,14 +153,15 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
             Utils.enhancedDeepEquals(this.instanceId, other.instanceId) &&
             Utils.enhancedDeepEquals(this.status, other.status) &&
             Utils.enhancedDeepEquals(this.context, other.context) &&
-            Utils.enhancedDeepEquals(this.result, other.result);
+            Utils.enhancedDeepEquals(this.result, other.result) &&
+            Utils.enhancedDeepEquals(this.testScenario, other.testScenario);
     }
     
     @Override
     public int hashCode() {
         return Utils.enhancedHash(
             view, instanceId, status,
-            context, result);
+            context, result, testScenario);
     }
     
     @Override
@@ -153,7 +171,8 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
                 "instanceId", instanceId,
                 "status", status,
                 "context", context,
-                "result", result);
+                "result", result,
+                "testScenario", testScenario);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -168,6 +187,8 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
         private Map<String, Object> context;
 
         private Map<String, Object> result;
+
+        private TestScenarioRun testScenario;
 
         private Builder() {
           // force use of static builder() method
@@ -198,10 +219,15 @@ public class StateFetchResponse implements GetJourneyStateResponseBody {
             return this;
         }
 
+        public Builder testScenario(@Nullable TestScenarioRun testScenario) {
+            this.testScenario = testScenario;
+            return this;
+        }
+
         public StateFetchResponse build() {
             return new StateFetchResponse(
                 view, instanceId, status,
-                context, result);
+                context, result, testScenario);
         }
 
     }
