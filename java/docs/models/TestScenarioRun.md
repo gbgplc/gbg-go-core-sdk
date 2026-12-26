@@ -1,0 +1,11 @@
+# TestScenarioRun
+
+
+## Fields
+
+| Field                                                       | Setter Type                                                 | Getter Type                                                 | Required                                                    | Description                                                 | Example                                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `name`                                                      | *String*                                                    | *String*                                                    | :heavy_check_mark:                                          | The scenario name, or "inline".                             | pass                                                        |
+| `tier`                                                      | @Nullable *String*                                          | Optional\<*String*>                                         | :heavy_minus_sign:                                          | "org" or "platform".                                        | org                                                         |
+| `version`                                                   | @Nullable *String*                                          | Optional\<*String*>                                         | :heavy_minus_sign:                                          | The scenario revision that ran.                             | 5vmrff11                                                    |
+| `source`                                                    | @Nullable *String*                                          | Optional\<*String*>                                         | :heavy_minus_sign:                                          | "frozen" (published with the Production version) or "live". | frozen                                                      |

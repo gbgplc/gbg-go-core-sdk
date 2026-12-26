@@ -1,0 +1,8 @@
+# SubmitInteractionConsentGivenAttested1
+
+
+## Fields
+
+| Field                                                                                           | Setter Type                                                                                     | Getter Type                                                                                     | Required                                                                                        | Description                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `status`                                                                                        | [SubmitInteractionStatusAttested1](../../models/operations/SubmitInteractionStatusAttested1.md) | [SubmitInteractionStatusAttested1](../../models/operations/SubmitInteractionStatusAttested1.md) | :heavy_check_mark:                                                                              | N/A                                                                                             |

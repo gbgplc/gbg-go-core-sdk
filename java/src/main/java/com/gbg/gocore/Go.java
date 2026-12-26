@@ -9,7 +9,9 @@ import com.gbg.gocore.utils.Headers;
 import com.gbg.gocore.utils.RetryConfig;
 import com.gbg.gocore.utils.SpeakeasyHTTPClient;
 import com.gbg.gocore.utils.Utils;
+import java.lang.IllegalArgumentException;
 import java.lang.String;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -45,6 +47,11 @@ public class Go {
 
     private final Interactions interactions;
 
+    /**
+     * User interaction management (End-User Token required)
+     */
+    private final Interaction interaction;
+
 
     private final Instances instances;
 
@@ -71,6 +78,13 @@ public class Go {
 
     public Interactions interactions() {
         return interactions;
+    }
+
+    /**
+     * User interaction management (End-User Token required)
+     */
+    public Interaction interaction() {
+        return interaction;
     }
 
 
@@ -199,6 +213,23 @@ public class Go {
         }
 
         /**
+         * Sets the default timeout for each request attempt. A per-call {@code timeout}
+         * takes precedence; this takes precedence over {@code x-speakeasy-timeout}.
+         * It bounds the whole call, including reading the response body.
+         *
+         * @param timeout The timeout to apply to every request; must be positive.
+         * @return The builder instance.
+         */
+        public Builder timeout(Duration timeout) {
+            Utils.checkNotNull(timeout, "timeout");
+            if (timeout.isZero() || timeout.isNegative()) {
+                throw new IllegalArgumentException("timeout must be positive");
+            }
+            this.sdkConfiguration.setTimeout(Optional.of(timeout));
+            return this;
+        }
+
+        /**
          * Enables debug logging for HTTP requests and responses, including JSON body content.
          * <p>
          * Convenience method that calls {@link HTTPClient#enableDebugLogging(boolean)}.
@@ -254,6 +285,7 @@ public class Go {
         sdkConfiguration.initialize();
         this.journeys = new Journeys(sdkConfiguration);
         this.interactions = new Interactions(sdkConfiguration);
+        this.interaction = new Interaction(sdkConfiguration);
         this.instances = new Instances(sdkConfiguration);
         this.addresses = new Addresses(sdkConfiguration);
         this.tasks = new Tasks(sdkConfiguration);
