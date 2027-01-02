@@ -14,6 +14,10 @@ public class AsyncGo {
     private final AsyncJourneys journeys;
 
     private final AsyncInteractions interactions;
+    /**
+     * User interaction management (End-User Token required)
+     */
+    private final AsyncInteraction interaction;
 
     private final AsyncInstances instances;
 
@@ -33,6 +37,12 @@ public class AsyncGo {
 
     public AsyncInteractions interactions() {
         return interactions;
+    }
+    /**
+     * User interaction management (End-User Token required)
+     */
+    public AsyncInteraction interaction() {
+        return interaction;
     }
 
     public AsyncInstances instances() {
@@ -67,6 +77,7 @@ public class AsyncGo {
         this.sdkConfiguration = sdkConfiguration;
         this.journeys = new AsyncJourneys(syncSDK.journeys(), sdkConfiguration);
         this.interactions = new AsyncInteractions(syncSDK.interactions(), sdkConfiguration);
+        this.interaction = new AsyncInteraction(syncSDK.interaction(), sdkConfiguration);
         this.instances = new AsyncInstances(syncSDK.instances(), sdkConfiguration);
         this.addresses = new AsyncAddresses(syncSDK.addresses(), sdkConfiguration);
         this.tasks = new AsyncTasks(syncSDK.tasks(), sdkConfiguration);

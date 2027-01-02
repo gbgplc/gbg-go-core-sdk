@@ -16,6 +16,7 @@ export * from "./get-task-schema.js";
 export * from "./get-test-scenario.js";
 export * from "./list-test-scenarios.js";
 export * from "./post-as-token-oauth2.js";
+export * from "./post-journey-interaction-locale.js";
 export * from "./put-test-scenario.js";
 export * from "./retrieve-address.js";
 export * from "./search-addresses.js";

@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import * as openEnums from "../types/enums.js";
 import { OpenEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
@@ -38,27 +38,46 @@ export type JourneyStartResponse = {
    * The test scenario that was applied: its name, or "inline" for a scenario supplied in the request body. Present only together with `test: true`.
    */
   scenario?: string | undefined;
+  /**
+   * For a named test scenario: "org" when the journey's own scenario answered, "platform" for a GBG-provided one (templates included).
+   */
+  tier?: string | undefined;
+  /**
+   * For a named test scenario: "frozen" when the copy published with this Production version ran, "live" when the latest saved scenario ran (Preview, GBG-provided scenarios, and Production versions published before test scenarios were versioned).
+   */
+  scenarioSource?: string | undefined;
+  /**
+   * For a named test scenario: the version of the scenario revision that ran.
+   */
+  scenarioVersion?: string | undefined;
 };
 
 /** @internal */
 export const JourneyStartResponseStatus$inboundSchema: z.ZodMiniType<
   JourneyStartResponseStatus,
   unknown
-> = openEnums.inboundSchema(JourneyStartResponseStatus);
+> = /* @__PURE__ */ lazySchema$(() =>
+  openEnums.inboundSchema(JourneyStartResponseStatus)
+);
 
 /** @internal */
 export const JourneyStartResponse$inboundSchema: z.ZodMiniType<
   JourneyStartResponse,
   unknown
-> = z.object({
-  instanceId: z.string(),
-  instanceUrl: z.optional(z.string()),
-  status: JourneyStartResponseStatus$inboundSchema,
-  message: z.optional(z.string()),
-  state: z.optional(StateFetchResponse$inboundSchema),
-  test: z.optional(z.boolean()),
-  scenario: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    instanceId: z.string(),
+    instanceUrl: z.optional(z.string()),
+    status: JourneyStartResponseStatus$inboundSchema,
+    message: z.optional(z.string()),
+    state: z.optional(StateFetchResponse$inboundSchema),
+    test: z.optional(z.boolean()),
+    scenario: z.optional(z.string()),
+    tier: z.optional(z.string()),
+    scenarioSource: z.optional(z.string()),
+    scenarioVersion: z.optional(z.string()),
+  })
+);
 
 export function journeyStartResponseFromJSON(
   jsonString: string,
