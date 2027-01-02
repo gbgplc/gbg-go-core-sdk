@@ -12,6 +12,7 @@ import jakarta.annotation.Nullable;
 import java.lang.Override;
 import java.lang.String;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -48,6 +49,11 @@ public class SubmitInteractionSubject {
 
 
     @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("consentGiven")
+    private Map<String, SubmitInteractionConsentGivenUnion> consentGiven;
+
+
+    @JsonInclude(Include.NON_ABSENT)
     @JsonProperty("accounts")
     private List<SubmitInteractionAccount> accounts;
 
@@ -63,6 +69,23 @@ public class SubmitInteractionSubject {
 
 
     @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("capabilityCheck")
+    private SubmitInteractionCapabilityCheck capabilityCheck;
+
+
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("digitalId")
+    private SubmitInteractionDigitalId digitalId;
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    @JsonInclude(Include.NON_ABSENT)
+    @JsonProperty("riskAssessments")
+    private List<SubmitInteractionRiskAssessment> riskAssessments;
+
+
+    @JsonInclude(Include.NON_ABSENT)
     @JsonProperty("uid")
     private String uid;
 
@@ -74,9 +97,13 @@ public class SubmitInteractionSubject {
             @JsonProperty("biometrics") @Nullable List<SubmitInteractionBiometricUnion> biometrics,
             @JsonProperty("sessions") @Nullable List<SubmitInteractionSession> sessions,
             @JsonProperty("consent") @Nullable List<SubmitInteractionConsent> consent,
+            @JsonProperty("consentGiven") @Nullable Map<String, SubmitInteractionConsentGivenUnion> consentGiven,
             @JsonProperty("accounts") @Nullable List<SubmitInteractionAccount> accounts,
             @JsonProperty("kba") @Nullable SubmitInteractionKba kba,
             @JsonProperty("documentTypeSelection") @Nullable SubmitInteractionDocumentTypeSelection documentTypeSelection,
+            @JsonProperty("capabilityCheck") @Nullable SubmitInteractionCapabilityCheck capabilityCheck,
+            @JsonProperty("digitalId") @Nullable SubmitInteractionDigitalId digitalId,
+            @JsonProperty("riskAssessments") @Nullable List<SubmitInteractionRiskAssessment> riskAssessments,
             @JsonProperty("uid") @Nullable String uid) {
         this.identity = identity;
         this.entities = entities;
@@ -84,9 +111,13 @@ public class SubmitInteractionSubject {
         this.biometrics = biometrics;
         this.sessions = sessions;
         this.consent = consent;
+        this.consentGiven = consentGiven;
         this.accounts = accounts;
         this.kba = kba;
         this.documentTypeSelection = documentTypeSelection;
+        this.capabilityCheck = capabilityCheck;
+        this.digitalId = digitalId;
+        this.riskAssessments = riskAssessments;
         this.uid = uid;
     }
     
@@ -94,7 +125,8 @@ public class SubmitInteractionSubject {
         this(null, null, null,
             null, null, null,
             null, null, null,
-            null);
+            null, null, null,
+            null, null);
     }
 
     public Optional<SubmitInteractionIdentity> identity() {
@@ -121,6 +153,10 @@ public class SubmitInteractionSubject {
         return Optional.ofNullable(this.consent);
     }
 
+    public Optional<Map<String, SubmitInteractionConsentGivenUnion>> consentGiven() {
+        return Optional.ofNullable(this.consentGiven);
+    }
+
     public Optional<List<SubmitInteractionAccount>> accounts() {
         return Optional.ofNullable(this.accounts);
     }
@@ -131,6 +167,21 @@ public class SubmitInteractionSubject {
 
     public Optional<SubmitInteractionDocumentTypeSelection> documentTypeSelection() {
         return Optional.ofNullable(this.documentTypeSelection);
+    }
+
+    public Optional<SubmitInteractionCapabilityCheck> capabilityCheck() {
+        return Optional.ofNullable(this.capabilityCheck);
+    }
+
+    public Optional<SubmitInteractionDigitalId> digitalId() {
+        return Optional.ofNullable(this.digitalId);
+    }
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    public Optional<List<SubmitInteractionRiskAssessment>> riskAssessments() {
+        return Optional.ofNullable(this.riskAssessments);
     }
 
     public Optional<String> uid() {
@@ -178,6 +229,12 @@ public class SubmitInteractionSubject {
     }
 
 
+    public SubmitInteractionSubject withConsentGiven(@Nullable Map<String, SubmitInteractionConsentGivenUnion> consentGiven) {
+        this.consentGiven = consentGiven;
+        return this;
+    }
+
+
     public SubmitInteractionSubject withAccounts(@Nullable List<SubmitInteractionAccount> accounts) {
         this.accounts = accounts;
         return this;
@@ -192,6 +249,27 @@ public class SubmitInteractionSubject {
 
     public SubmitInteractionSubject withDocumentTypeSelection(@Nullable SubmitInteractionDocumentTypeSelection documentTypeSelection) {
         this.documentTypeSelection = documentTypeSelection;
+        return this;
+    }
+
+
+    public SubmitInteractionSubject withCapabilityCheck(@Nullable SubmitInteractionCapabilityCheck capabilityCheck) {
+        this.capabilityCheck = capabilityCheck;
+        return this;
+    }
+
+
+    public SubmitInteractionSubject withDigitalId(@Nullable SubmitInteractionDigitalId digitalId) {
+        this.digitalId = digitalId;
+        return this;
+    }
+
+
+    /**
+     * Risk assessments of the subject, at most one record per type.
+     */
+    public SubmitInteractionSubject withRiskAssessments(@Nullable List<SubmitInteractionRiskAssessment> riskAssessments) {
+        this.riskAssessments = riskAssessments;
         return this;
     }
 
@@ -218,9 +296,13 @@ public class SubmitInteractionSubject {
             Utils.enhancedDeepEquals(this.biometrics, other.biometrics) &&
             Utils.enhancedDeepEquals(this.sessions, other.sessions) &&
             Utils.enhancedDeepEquals(this.consent, other.consent) &&
+            Utils.enhancedDeepEquals(this.consentGiven, other.consentGiven) &&
             Utils.enhancedDeepEquals(this.accounts, other.accounts) &&
             Utils.enhancedDeepEquals(this.kba, other.kba) &&
             Utils.enhancedDeepEquals(this.documentTypeSelection, other.documentTypeSelection) &&
+            Utils.enhancedDeepEquals(this.capabilityCheck, other.capabilityCheck) &&
+            Utils.enhancedDeepEquals(this.digitalId, other.digitalId) &&
+            Utils.enhancedDeepEquals(this.riskAssessments, other.riskAssessments) &&
             Utils.enhancedDeepEquals(this.uid, other.uid);
     }
     
@@ -229,8 +311,9 @@ public class SubmitInteractionSubject {
         return Utils.enhancedHash(
             identity, entities, documents,
             biometrics, sessions, consent,
-            accounts, kba, documentTypeSelection,
-            uid);
+            consentGiven, accounts, kba,
+            documentTypeSelection, capabilityCheck, digitalId,
+            riskAssessments, uid);
     }
     
     @Override
@@ -242,9 +325,13 @@ public class SubmitInteractionSubject {
                 "biometrics", biometrics,
                 "sessions", sessions,
                 "consent", consent,
+                "consentGiven", consentGiven,
                 "accounts", accounts,
                 "kba", kba,
                 "documentTypeSelection", documentTypeSelection,
+                "capabilityCheck", capabilityCheck,
+                "digitalId", digitalId,
+                "riskAssessments", riskAssessments,
                 "uid", uid);
     }
 
@@ -263,11 +350,19 @@ public class SubmitInteractionSubject {
 
         private List<SubmitInteractionConsent> consent;
 
+        private Map<String, SubmitInteractionConsentGivenUnion> consentGiven;
+
         private List<SubmitInteractionAccount> accounts;
 
         private SubmitInteractionKba kba;
 
         private SubmitInteractionDocumentTypeSelection documentTypeSelection;
+
+        private SubmitInteractionCapabilityCheck capabilityCheck;
+
+        private SubmitInteractionDigitalId digitalId;
+
+        private List<SubmitInteractionRiskAssessment> riskAssessments;
 
         private String uid;
 
@@ -305,6 +400,11 @@ public class SubmitInteractionSubject {
             return this;
         }
 
+        public Builder consentGiven(@Nullable Map<String, SubmitInteractionConsentGivenUnion> consentGiven) {
+            this.consentGiven = consentGiven;
+            return this;
+        }
+
         public Builder accounts(@Nullable List<SubmitInteractionAccount> accounts) {
             this.accounts = accounts;
             return this;
@@ -320,6 +420,24 @@ public class SubmitInteractionSubject {
             return this;
         }
 
+        public Builder capabilityCheck(@Nullable SubmitInteractionCapabilityCheck capabilityCheck) {
+            this.capabilityCheck = capabilityCheck;
+            return this;
+        }
+
+        public Builder digitalId(@Nullable SubmitInteractionDigitalId digitalId) {
+            this.digitalId = digitalId;
+            return this;
+        }
+
+        /**
+         * Risk assessments of the subject, at most one record per type.
+         */
+        public Builder riskAssessments(@Nullable List<SubmitInteractionRiskAssessment> riskAssessments) {
+            this.riskAssessments = riskAssessments;
+            return this;
+        }
+
         public Builder uid(@Nullable String uid) {
             this.uid = uid;
             return this;
@@ -329,8 +447,9 @@ public class SubmitInteractionSubject {
             return new SubmitInteractionSubject(
                 identity, entities, documents,
                 biometrics, sessions, consent,
-                accounts, kba, documentTypeSelection,
-                uid);
+                consentGiven, accounts, kba,
+                documentTypeSelection, capabilityCheck, digitalId,
+                riskAssessments, uid);
         }
 
     }
